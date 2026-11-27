@@ -135,7 +135,7 @@
       <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
         <div class="text-[10px] uppercase tracking-wider text-slate-400">Level</div>
         <div class="font-tech text-sm sm:text-base font-bold text-amber-400">
-          <span id="uiLevel">1</span>/<span id="uiMaxLevels">8</span>
+          <span id="uiLevel">1</span>/<span id="uiMaxLevels">12</span>
         </div>
       </div>
       <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
@@ -608,7 +608,80 @@
         [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:3}, {t:'tee',r:1}, {t:'straight',r:0}],
         [{t:'empty',r:0}, {t:'valve',r:1}, {t:'block',r:0}, {t:'cap',r:3}, {t:'empty',r:0}],
         [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
-        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'valve',r:0}]
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "9. Zwei Speicher",
+      hint: "Ein Vorlauf versorgt zwei Speicher!",
+      rows: 5,
+      cols: 5,
+      source: { row: 2, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 0, col: 4, exitDir: DIR_E, label: "SPEICHER 1" },
+        { row: 4, col: 4, exitDir: DIR_E, label: "SPEICHER 2" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'valve',r:0}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'straight',r:1}, {t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:1}, {t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'straight',r:1}, {t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'valve',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "10. Ventilfalle",
+      hint: "Nur den Hauptweg öffnen – Sackgasse zu lassen!",
+      rows: 5,
+      cols: 5,
+      source: { row: 1, col: 0, entryDir: DIR_W },
+      sinks: [{ row: 3, col: 4, exitDir: DIR_E, label: "WARMWASSER" }],
+      solution: [
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:0}, {t:'valve',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'valve',r:1}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}]
+      ]
+    },
+    {
+      name: "11. Verzweigung",
+      hint: "T-Stücke verteilen auf drei Speicher",
+      rows: 6,
+      cols: 5,
+      source: { row: 2, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 0, col: 4, exitDir: DIR_E, label: "SPEICHER 1" },
+        { row: 2, col: 4, exitDir: DIR_E, label: "SPEICHER 2" },
+        { row: 5, col: 4, exitDir: DIR_E, label: "SPEICHER 3" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:1}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:3}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:2}, {t:'tee',r:0}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "12. Meisterprüfung",
+      hint: "Große Zentrale: 3 Speicher, Ventile & Leckschutz!",
+      rows: 6,
+      cols: 6,
+      source: { row: 1, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 0, col: 5, exitDir: DIR_E, label: "WARMWASSER" },
+        { row: 3, col: 5, exitDir: DIR_E, label: "HEIZKREIS" },
+        { row: 5, col: 5, exitDir: DIR_E, label: "PUFFER" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'straight',r:0}, {t:'straight',r:0}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:2}, {t:'tee',r:0}, {t:'straight',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'tee',r:3}, {t:'valve',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'straight',r:0}, {t:'straight',r:0}]
       ]
     }
   ];
@@ -795,29 +868,30 @@
       const rowArr = [];
       for (let c = 0; c < game.cols; c++) {
         const cellDef = lvl.solution[r][c];
-        let startRot = cellDef.r;
-        let valveOpen = false;
+        const cell = {
+          type: cellDef.t,
+          r: cellDef.r,
+          rot: cellDef.r,
+          visualAngle: cellDef.r * (Math.PI / 2),
+          valveOpen: false,
+          valveAnim: 0
+        };
 
-        if (cellDef.t === 'straight' || cellDef.t === 'valve') {
+        if (cell.type === 'straight' || cell.type === 'valve') {
           // 90° verdrehen, damit es nicht schon gelöst liegt
-          startRot = (cellDef.r + 1) % 4;
+          cell.rot = (cell.r + 1) % 4;
           rotatedAny = true;
-        } else if (cellDef.t === 'elbow' || cellDef.t === 'tee' || cellDef.t === 'cap') {
+        } else if (cell.type === 'elbow' || cell.type === 'tee' || cell.type === 'cap') {
           // Zufällig um 1, 2 oder 3 Vierteldrehungen verdrehen
           const offset = 1 + Math.floor(Math.random() * 3);
-          startRot = (cellDef.r + offset) % 4;
+          cell.rot = (cell.r + offset) % 4;
           rotatedAny = true;
-        } else if (cellDef.t === 'cross') {
-          startRot = Math.floor(Math.random() * 4);
+        } else if (cell.type === 'cross') {
+          cell.rot = Math.floor(Math.random() * 4);
         }
 
-        rowArr.push({
-          type: cellDef.t,
-          rot: startRot,
-          visualAngle: startRot * (Math.PI / 2),
-          valveOpen: valveOpen, // Zwischenventile starten geschlossen!
-          valveAnim: 0
-        });
+        cell.visualAngle = cell.rot * (Math.PI / 2);
+        rowArr.push(cell);
       }
       game.grid.push(rowArr);
     }
