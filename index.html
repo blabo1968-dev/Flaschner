@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FLASCHNER-MEISTER – Wärmepumpen-Edition | Blankenhagen Spieleentwicklung</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f1318;
+      --panel-dark: #181e26;
+      --copper: #d97736;
+      --brass: #eab308;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .font-tech {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    /* Custom metallic button styling */
+    .btn-valve {
+      background: linear-gradient(145deg, #dc2626, #991b1b);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      border: 1px solid #f87171;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+    }
+    .btn-valve:active {
+      transform: scale(0.97);
+    }
+    .btn-valve.open-state {
+      background: linear-gradient(145deg, #0284c7, #0369a1);
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      border-color: #38bdf8;
+    }
+    .btn-secondary {
+      background: linear-gradient(145deg, #28313e, #1b222c);
+      border: 1px solid #3b4758;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+    .btn-mode-valve {
+      background: linear-gradient(145deg, #065f46, #064e3b);
+      border: 1px solid #34d399;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    /* Accordion transition */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-[#0d1117] text-slate-100">
+
+  <!-- Main Mobile-First Container -->
+  <div class="w-full max-w-[480px] flex flex-col flex-1 px-3 py-2.5 gap-2">
+
+    <!-- Header / Branding -->
+    <header class="flex items-center justify-between bg-[#161c24] border border-slate-700/70 rounded-xl px-3 py-2 shadow-lg">
+      <div class="flex items-center gap-2.5">
+        <!-- Custom SVG Emblem: Copper Pipe & Wrench -->
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-600/30 to-orange-900/40 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14h6a2 2 0 0 0 2-2V6" />
+            <path d="M10 4h4" />
+            <path d="M2 12v4" />
+            <path d="M14 14h6" />
+            <circle cx="17" cy="14" r="3" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-tech text-base sm:text-lg font-bold tracking-wide text-amber-400 leading-tight">
+            FLASCHNER-MEISTER
+          </h1>
+          <p class="text-[11px] text-slate-400 leading-tight">
+            Wärmepumpen-Edition &bull; <span class="text-slate-300">Blankenhagen</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Sound & Level Select Controls -->
+      <div class="flex items-center gap-1.5">
+        <button id="btnResetLevel" title="Level neu starten" class="btn-secondary p-2 rounded-lg text-slate-300 hover:text-white" aria-label="Level neu starten">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+        </button>
+        <button id="btnSound" title="Ton an/aus" class="btn-secondary p-2 rounded-lg text-amber-400 hover:text-amber-300" aria-label="Ton umschalten">
+          <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Telemetry / Status Bar -->
+    <section class="grid grid-cols-5 gap-1.5 bg-[#161c24] border border-slate-700/70 rounded-xl p-2 text-center shadow-md">
+      <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Level</div>
+        <div class="font-tech text-sm sm:text-base font-bold text-amber-400">
+          <span id="uiLevel">1</span>/<span id="uiMaxLevels">8</span>
+        </div>
+      </div>
+      <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Zeit</div>
+        <div id="uiTime" class="font-tech text-sm sm:text-base font-bold text-sky-400">0.0s</div>
+      </div>
+      <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Züge</div>
+        <div id="uiMoves" class="font-tech text-sm sm:text-base font-bold text-slate-200">0</div>
+      </div>
+      <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Punkte</div>
+        <div id="uiScore" class="font-tech text-sm sm:text-base font-bold text-emerald-400">0</div>
+      </div>
+      <div class="bg-[#0f1318] rounded-lg py-1 px-1 border border-slate-800">
+        <div class="text-[10px] uppercase tracking-wider text-slate-400">Rekord</div>
+        <div id="uiHighscore" class="font-tech text-sm sm:text-base font-bold text-amber-300">0</div>
+      </div>
+    </section>
+
+    <!-- Level Title & Status Banner -->
+    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#1a222d] border border-slate-700/60 text-xs">
+      <span id="uiLevelName" class="font-semibold text-amber-200 truncate">1. Vorlauf zum Pufferspeicher</span>
+      <span id="uiHint" class="text-slate-400 text-[11px] shrink-0 ml-2">Rohre tippen &amp; Haupthahn öffnen</span>
+    </div>
+
+    <!-- Main Interactive Game Canvas Wrapper -->
+    <main class="relative w-full aspect-[4/5] max-h-[58dvh] bg-[#12171e] rounded-2xl border-2 border-slate-700/80 shadow-2xl overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Floating Toast / Status Banner inside Canvas -->
+      <div id="toastOverlay" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-10 opacity-0 transition-opacity duration-200">
+        <div id="toastText" class="px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-lg border backdrop-blur-md bg-red-950/90 border-red-400 text-red-100 whitespace-nowrap">
+          Leckage erkannt! Offenes Rohrende!
+        </div>
+      </div>
+
+      <!-- Level Complete / Game Complete Modal Overlay -->
+      <div id="modalOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+        <div class="w-full max-w-xs bg-[#18202a] border border-amber-500/50 rounded-2xl p-5 shadow-2xl">
+          <div class="w-12 h-12 mx-auto mb-2.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <h2 id="modalTitle" class="font-tech text-xl font-bold text-amber-400 mb-1">KREISLAUF DICHT!</h2>
+          <p id="modalSubtitle" class="text-xs text-slate-300 mb-4">Wärmepumpe versorgt den Speicher optimal.</p>
+
+          <div class="grid grid-cols-3 gap-2 bg-[#10151c] rounded-xl p-2.5 mb-4 border border-slate-800 text-center">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase">Zeit</div>
+              <div id="modalTime" class="font-tech text-sm font-bold text-sky-400">12.4s</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase">Züge</div>
+              <div id="modalMoves" class="font-tech text-sm font-bold text-slate-200">9</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase">Punkte</div>
+              <div id="modalPoints" class="font-tech text-sm font-bold text-emerald-400">+920</div>
+            </div>
+          </div>
+
+          <button id="btnNextLevel" class="w-full py-2.5 px-4 rounded-xl font-tech font-bold text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 shadow-lg hover:brightness-110 active:scale-95 transition">
+            Nächstes Level &rarr;
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Primary Action Bar: Tool Mode Toggle + Main Valve Button + Level Switcher -->
+    <section class="flex items-center gap-1.5">
+      <!-- Modus-Umschalter: Rohr drehen vs. Hahn drehen -->
+      <button id="btnToolMode" title="Wechselt zwischen Rohr drehen und Ventil-Handrad bedienen" class="btn-secondary py-3 px-2.5 rounded-xl font-tech font-bold text-xs tracking-wide text-amber-300 flex items-center justify-center gap-1.5 shrink-0">
+        <svg id="iconModePipe" class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <svg id="iconModeValve" class="w-4 h-4 text-emerald-300 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="7"/>
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span id="btnToolModeText">Rohr</span>
+      </button>
+
+      <button id="btnMainValve" class="btn-valve flex-1 py-3 px-3 rounded-xl font-tech font-bold text-xs sm:text-sm tracking-wider uppercase text-white flex items-center justify-center gap-2">
+        <svg id="valveWheelIcon" class="w-5 h-5 shrink-0 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <circle cx="12" cy="12" r="8"/>
+          <circle cx="12" cy="12" r="2.5"/>
+          <line x1="12" y1="4" x2="12" y2="9.5"/>
+          <line x1="12" y1="14.5" x2="12" y2="20"/>
+          <line x1="4" y1="12" x2="9.5" y2="12"/>
+          <line x1="14.5" y1="12" x2="20" y2="12"/>
+        </svg>
+        <span id="btnMainValveText" class="truncate">Haupthahn aufdrehen</span>
+      </button>
+
+      <!-- Quick Level Selector -->
+      <div class="flex items-center bg-[#161c24] border border-slate-700/80 rounded-xl p-0.5 shrink-0">
+        <button id="btnPrevLvl" class="p-2 text-slate-300 hover:text-amber-400 disabled:opacity-30" aria-label="Vorheriges Level">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button id="btnNextLvlSkip" class="p-2 text-slate-300 hover:text-amber-400 disabled:opacity-30" aria-label="Nächstes freigeschaltetes Level">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Collapsible Accordions for Rules & Imprint (keeps gameplay area huge) -->
+    <section class="flex flex-col gap-1.5 mt-0.5">
+      <!-- Spielregeln -->
+      <details class="bg-[#161c24] border border-slate-700/70 rounded-xl overflow-hidden">
+        <summary class="px-3.5 py-2.5 text-xs font-semibold text-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-800/50">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            Spielregeln &amp; Handbuch
+          </span>
+          <span class="text-slate-400 text-[11px]">Tippen zum Öffnen &#9662;</span>
+        </summary>
+        <div class="px-3.5 pb-3 pt-1 text-xs text-slate-300 space-y-1.5 border-t border-slate-800 leading-relaxed">
+          <p><strong class="text-amber-400">1. Kupferrohre ausrichten:</strong> Ein kurzer Tipp dreht jedes Rohrstück (auch Ventilrohre) um 90° im Uhrzeigersinn.</p>
+          <p><strong class="text-amber-400">2. Zwischenventile öffnen:</strong> Rote Handrad-Ventile öffnest oder schließt du per <em>Doppeltipp</em>, <em>gedrückt halten</em> oder über den <em>Modus-Button („Rohr / Ventil“)</em> neben dem Haupthahn.</p>
+          <p><strong class="text-amber-400">3. Dichtheitsprüfung:</strong> Tippe auf <em>„Haupthahn aufdrehen“</em>. Das Heizungswasser muss von der <strong>Wärmepumpe</strong> bis zu allen <strong>Warmwasserspeichern</strong> gelangen – ohne offene Rohrenden!</p>
+          <p><strong class="text-amber-400">4. Wertung:</strong> Je schneller du arbeitest und je weniger Züge du benötigst, desto mehr Meister-Punkte erhältst du.</p>
+        </div>
+      </details>
+
+      <!-- Impressum -->
+      <details class="bg-[#161c24] border border-slate-700/70 rounded-xl overflow-hidden">
+        <summary class="px-3.5 py-2.5 text-xs font-semibold text-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-800/50">
+          <span class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            Impressum &amp; Datenschutz
+          </span>
+          <span class="text-slate-400 text-[11px]">Tippen zum Öffnen &#9662;</span>
+        </summary>
+        <div class="px-3.5 pb-3 pt-1 text-xs text-slate-300 space-y-1 border-t border-slate-800 leading-relaxed">
+          <p class="font-semibold text-slate-100">Blankenhagen Spieleentwicklung</p>
+          <p>Jörg Blankenhagen</p>
+          <p>Kanalstraße 31</p>
+          <p>73614 Schorndorf</p>
+          <p>E-Mail: <a href="mailto:spieleentwicklung@freenet.de" class="text-amber-400 underline">spieleentwicklung@freenet.de</a></p>
+          <p class="pt-1.5 text-[11px] text-slate-400">
+            Hinweis: Dieses Spiel speichert deinen persönlichen Spielstand und Highscore ausschließlich lokal auf deinem Gerät (localStorage). Es werden keinerlei personenbezogene Daten übertragen oder erhoben.
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Required AI Transparency Footer -->
+    <footer class="mt-auto pt-1 pb-2 text-center">
+      <p class="text-[10px] text-slate-500 leading-snug">
+        Dieses Spiel wurde unter Zuhilfenahme einer Künstlichen Intelligenz erstellt und von einem Menschen überprüft.
+      </p>
+    </footer>
+
+  </div>
+
+<script>
+/**
+ * FLASCHNER-MEISTER – Wärmepumpen-Edition
+ * Blankenhagen Spieleentwicklung
+ * Single-File 2.5D HTML5 Canvas Game
+ */
+
+(function() {
+  'use strict';
+
+  // =========================================================================
+  // 1. WEB AUDIO SYNTHESIZER (Metallische Klicks, Ventil-Drehen, Wasserrauschen)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      return this.muted;
+    }
+
+    // Sattes metallisches Klicken beim Drehen eines Kupferrohrs
+    playPipeTurn() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.075);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.085);
+
+      // Kurzer metallischer Oberton (Messing-Klingeln)
+      const ping = this.ctx.createOscillator();
+      const pingGain = this.ctx.createGain();
+      ping.type = 'sine';
+      ping.frequency.setValueAtTime(1480, now);
+      ping.frequency.exponentialRampToValueAtTime(980, now + 0.05);
+      pingGain.gain.setValueAtTime(0.07, now);
+      pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      ping.connect(pingGain);
+      pingGain.connect(this.ctx.destination);
+      ping.start(now);
+      ping.stop(now + 0.06);
+    }
+
+    // Handrad-Ventil drehen (knackiges Einrasten)
+    playValveTurn(isOpen) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(isOpen ? 220 : 380, now);
+      osc.frequency.exponentialRampToValueAtTime(isOpen ? 460 : 180, now + 0.12);
+
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    }
+
+    // Wasser-Zischen & Spritzen bei Leckage
+    playLeakSplash() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const bufferSize = this.ctx.sampleRate * 0.45;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.18));
+      }
+
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1200, now);
+      filter.Q.value = 1.4;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.44);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start(now);
+    }
+
+    // Erfolgs-Fanfare (harmonischer Akkord + Wasserfluss)
+    playSuccess() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const start = now + idx * 0.075;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.16, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.45);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.48);
+      });
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // =========================================================================
+  // 2. ROHR-DEFINITIONEN & LOGIK
+  // Richtungen: 0 = Oben (N), 1 = Rechts (E), 2 = Unten (S), 3 = Links (W)
+  // =========================================================================
+  const DIR_N = 0, DIR_E = 1, DIR_S = 2, DIR_W = 3;
+  const DR = [-1, 0, 1, 0];
+  const DC = [0, 1, 0, -1];
+
+  // Basis-Öffnungen bei Rotation 0:
+  const BASE_CONNECTIONS = {
+    'empty': [],
+    'block': [],              // Massiver Beton-/Mauerblock
+    'straight': [DIR_E, DIR_W], // Waagerechtes Kupferrohr
+    'elbow': [DIR_N, DIR_E],    // 90°-Bogen (Oben + Rechts)
+    'tee': [DIR_E, DIR_S, DIR_W], // T-Stück (Rechts + Unten + Links)
+    'cross': [DIR_N, DIR_E, DIR_S, DIR_W], // Kreuzung (4 Anschlüsse)
+    'valve': [DIR_E, DIR_W],    // Gerades Rohr mit rotem Handrad-Ventil!
+    'cap': [DIR_W]              // Blindstopfen / Endkappe (1 Anschluss links)
+  };
+
+  function getConnections(type, rot) {
+    const base = BASE_CONNECTIONS[type] || [];
+    return base.map(d => (d + rot) % 4);
+  }
+
+  // =========================================================================
+  // 3. HANDGEFERTIGTE, GARANTIERT LÖSBARE LEVEL (8 Stufen)
+  // =========================================================================
+  // Jeder Level definiert:
+  // rows, cols, source: { row, dir (Eingang am Rand: DIR_W bedeutet links rein) },
+  // sinks: [ { row, col, dir (Ausgang am Rand), label } ],
+  // grid: 2D-Array aus { type, rot (Lösungs-Rotation), valveOpen (für 'valve'), fixed (optional) }
+  const LEVELS = [
+    {
+      name: "1. Vorlauf zum Pufferspeicher",
+      hint: "Kupferrohre verbinden & Hahn öffnen",
+      rows: 4,
+      cols: 4,
+      source: { row: 1, col: 0, entryDir: DIR_W },
+      sinks: [{ row: 2, col: 3, exitDir: DIR_E, label: "SPEICHER" }],
+      solution: [
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'elbow',r:3}, {t:'elbow',r:0}, {t:'elbow',r:2}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}]
+      ]
+    },
+    {
+      name: "2. Erstes Absperrventil",
+      hint: "Rotes Handrad-Ventil ebenfalls aufdrehen!",
+      rows: 4,
+      cols: 4,
+      source: { row: 0, col: 0, entryDir: DIR_W },
+      sinks: [{ row: 3, col: 3, exitDir: DIR_E, label: "WARMWASSER" }],
+      solution: [
+        [{t:'straight',r:0}, {t:'valve',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'block',r:0}, {t:'straight',r:1}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:3}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "3. T-Abzweig & Blindstopfen",
+      hint: "Offene Enden müssen verschlossen sein",
+      rows: 4,
+      cols: 5,
+      source: { row: 1, col: 0, entryDir: DIR_W },
+      sinks: [{ row: 2, col: 4, exitDir: DIR_E, label: "HEIZKREIS" }],
+      solution: [
+        [{t:'empty',r:0}, {t:'cap',r:3}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:2}, {t:'valve',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'block',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}]
+      ]
+    },
+    {
+      name: "4. Doppel-Versorgung",
+      hint: "Beide Speicher gleichzeitig versorgen!",
+      rows: 5,
+      cols: 5,
+      source: { row: 2, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 1, col: 4, exitDir: DIR_E, label: "PUFFER 1" },
+        { row: 3, col: 4, exitDir: DIR_E, label: "PUFFER 2" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'valve',r:0}, {t:'straight',r:0}, {t:'straight',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:1}, {t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'valve',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}]
+      ]
+    },
+    {
+      name: "5. Keller-Durchbruch",
+      hint: "Um die Tragwerks-Pfeiler herum verlegen",
+      rows: 5,
+      cols: 5,
+      source: { row: 0, col: 0, entryDir: DIR_W },
+      sinks: [{ row: 4, col: 4, exitDir: DIR_E, label: "BODENHEIZUNG" }],
+      solution: [
+        [{t:'elbow',r:2}, {t:'block',r:0}, {t:'elbow',r:1}, {t:'straight',r:0}, {t:'elbow',r:2}],
+        [{t:'straight',r:1}, {t:'empty',r:0}, {t:'valve',r:1}, {t:'block',r:0}, {t:'straight',r:1}],
+        [{t:'elbow',r:0}, {t:'straight',r:0}, {t:'elbow',r:3}, {t:'empty',r:0}, {t:'straight',r:1}],
+        [{t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:3}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "6. Hydraulische Weiche",
+      hint: "Kreuzung & Blindstopfen sauber nutzen",
+      rows: 5,
+      cols: 5,
+      source: { row: 2, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 0, col: 4, exitDir: DIR_E, label: "BRAUCHWASSER" },
+        { row: 4, col: 4, exitDir: DIR_E, label: "HEIZKÖRPER" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:1}, {t:'valve',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'cap',r:3}, {t:'straight',r:1}, {t:'block',r:0}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'cross',r:0}, {t:'tee',r:1}, {t:'cap',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'valve',r:0}, {t:'straight',r:0}]
+      ]
+    },
+    {
+      name: "7. Kaskaden-Schaltung",
+      hint: "Drei Ventile auf Durchfluss prüfen",
+      rows: 6,
+      cols: 5,
+      source: { row: 1, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 1, col: 4, exitDir: DIR_E, label: "SPEICHER A" },
+        { row: 4, col: 4, exitDir: DIR_E, label: "SPEICHER B" }
+      ],
+      solution: [
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'valve',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'straight',r:0}, {t:'tee',r:2}, {t:'block',r:0}, {t:'tee',r:1}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'straight',r:1}, {t:'empty',r:0}, {t:'cap',r:3}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'valve',r:1}, {t:'block',r:0}, {t:'empty',r:0}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'valve',r:0}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}]
+      ]
+    },
+    {
+      name: "8. Meisterprüfung Schorndorf",
+      hint: "Volle Hydraulik-Zentrale dicht verrohren!",
+      rows: 6,
+      cols: 5,
+      source: { row: 0, col: 0, entryDir: DIR_W },
+      sinks: [
+        { row: 2, col: 4, exitDir: DIR_E, label: "WARMWASSER" },
+        { row: 5, col: 4, exitDir: DIR_E, label: "PUFFER" }
+      ],
+      solution: [
+        [{t:'straight',r:0}, {t:'valve',r:0}, {t:'elbow',r:2}, {t:'block',r:0}, {t:'empty',r:0}],
+        [{t:'block',r:0}, {t:'empty',r:0}, {t:'tee',r:1}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:1}, {t:'elbow',r:3}, {t:'tee',r:1}, {t:'straight',r:0}],
+        [{t:'empty',r:0}, {t:'valve',r:1}, {t:'block',r:0}, {t:'cap',r:3}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'elbow',r:0}, {t:'straight',r:0}, {t:'elbow',r:2}, {t:'empty',r:0}],
+        [{t:'empty',r:0}, {t:'empty',r:0}, {t:'empty',r:0}, {t:'elbow',r:0}, {t:'valve',r:0}]
+      ]
+    }
+  ];
+
+  // =========================================================================
+  // 4. SPIELZUSTAND & LOCALSTORAGE
+  // =========================================================================
+  const STORAGE_KEY = 'blankenhagen_flaschner_meister_v1';
+
+  let savedState = {
+    highscore: 0,
+    unlockedLevel: 0
+  };
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.highscore === 'number') savedState.highscore = parsed.highscore;
+      if (typeof parsed.unlockedLevel === 'number') {
+        savedState.unlockedLevel = Math.min(LEVELS.length - 1, Math.max(0, parsed.unlockedLevel));
+      }
+    }
+  } catch (e) {
+    // Fallback falls localStorage blockiert ist
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+    } catch (e) {}
+  }
+
+  const game = {
+    levelIndex: 0,
+    grid: [],
+    rows: 4,
+    cols: 4,
+    source: null,
+    sinks: [],
+    moves: 0,
+    elapsedTime: 0,
+    timerRunning: false,
+    lastFrameTime: 0,
+    totalScore: 0,
+    valveOpen: false,
+    toolMode: 'pipe', // 'pipe' (Rohr drehen) | 'valve' (Handrad auf/zu)
+    waterState: 'idle', // 'idle' | 'flowing' | 'leak' | 'won'
+    waterProgress: 0,
+    wetCells: new Set(),
+    leakPoints: [],
+    particles: [],
+    layout: {
+      cellSize: 60,
+      gridX: 0,
+      gridY: 0,
+      gridW: 0,
+      gridH: 0
+    }
+  };
+
+  // =========================================================================
+  // 5. DOM ELEMENTE & UI HELPER
+  // =========================================================================
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const uiLevel = document.getElementById('uiLevel');
+  const uiMaxLevels = document.getElementById('uiMaxLevels');
+  const uiTime = document.getElementById('uiTime');
+  const uiMoves = document.getElementById('uiMoves');
+  const uiScore = document.getElementById('uiScore');
+  const uiHighscore = document.getElementById('uiHighscore');
+  const uiLevelName = document.getElementById('uiLevelName');
+  const uiHint = document.getElementById('uiHint');
+
+  const btnToolMode = document.getElementById('btnToolMode');
+  const btnToolModeText = document.getElementById('btnToolModeText');
+  const iconModePipe = document.getElementById('iconModePipe');
+  const iconModeValve = document.getElementById('iconModeValve');
+  const btnMainValve = document.getElementById('btnMainValve');
+  const btnMainValveText = document.getElementById('btnMainValveText');
+  const valveWheelIcon = document.getElementById('valveWheelIcon');
+  const btnResetLevel = document.getElementById('btnResetLevel');
+  const btnSound = document.getElementById('btnSound');
+  const iconSoundOn = document.getElementById('iconSoundOn');
+  const iconSoundOff = document.getElementById('iconSoundOff');
+  const btnPrevLvl = document.getElementById('btnPrevLvl');
+  const btnNextLvlSkip = document.getElementById('btnNextLvlSkip');
+
+  const toastOverlay = document.getElementById('toastOverlay');
+  const toastText = document.getElementById('toastText');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSubtitle = document.getElementById('modalSubtitle');
+  const modalTime = document.getElementById('modalTime');
+  const modalMoves = document.getElementById('modalMoves');
+  const modalPoints = document.getElementById('modalPoints');
+  const btnNextLevel = document.getElementById('btnNextLevel');
+
+  uiMaxLevels.textContent = LEVELS.length;
+  uiHighscore.textContent = savedState.highscore;
+
+  let toastTimeout = null;
+  function showToast(msg, isError = true) {
+    toastText.textContent = msg;
+    toastText.className = isError
+      ? 'px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-lg border backdrop-blur-md bg-red-950/95 border-red-400 text-red-100 whitespace-nowrap'
+      : 'px-3.5 py-1.5 rounded-full text-xs font-bold tracking-wide shadow-lg border backdrop-blur-md bg-sky-950/95 border-sky-400 text-sky-100 whitespace-nowrap';
+    toastOverlay.style.opacity = '1';
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toastOverlay.style.opacity = '0';
+    }, 2400);
+  }
+
+  function updateHUD() {
+    uiLevel.textContent = game.levelIndex + 1;
+    uiTime.textContent = game.elapsedTime.toFixed(1) + 's';
+    uiMoves.textContent = game.moves;
+    uiScore.textContent = game.totalScore;
+    uiHighscore.textContent = savedState.highscore;
+
+    btnPrevLvl.disabled = game.levelIndex <= 0;
+    btnNextLvlSkip.disabled = game.levelIndex >= savedState.unlockedLevel;
+
+    // Werkzeug-Modus-Button aktualisieren
+    if (game.toolMode === 'valve') {
+      btnToolMode.classList.remove('btn-secondary', 'text-amber-300');
+      btnToolMode.classList.add('btn-mode-valve', 'text-emerald-200');
+      btnToolModeText.textContent = 'Ventil';
+      iconModePipe.classList.add('hidden');
+      iconModeValve.classList.remove('hidden');
+    } else {
+      btnToolMode.classList.remove('btn-mode-valve', 'text-emerald-200');
+      btnToolMode.classList.add('btn-secondary', 'text-amber-300');
+      btnToolModeText.textContent = 'Rohr';
+      iconModePipe.classList.remove('hidden');
+      iconModeValve.classList.add('hidden');
+    }
+
+    if (game.valveOpen) {
+      btnMainValve.classList.add('open-state');
+      btnMainValveText.textContent = 'Haupthahn schließen';
+      valveWheelIcon.style.transform = 'rotate(180deg)';
+    } else {
+      btnMainValve.classList.remove('open-state');
+      btnMainValveText.textContent = 'Haupthahn aufdrehen';
+      valveWheelIcon.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  // =========================================================================
+  // 6. LEVEL INITIALISIERUNG & VERMISCHUNG (GARANTIERT LÖSBAR)
+  // =========================================================================
+  function loadLevel(idx) {
+    game.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[game.levelIndex];
+
+    game.rows = lvl.rows;
+    game.cols = lvl.cols;
+    game.source = { ...lvl.source };
+    game.sinks = lvl.sinks.map(s => ({ ...s }));
+    game.moves = 0;
+    game.elapsedTime = 0;
+    game.timerRunning = false;
+    game.valveOpen = false;
+    game.toolMode = 'pipe';
+    game.waterState = 'idle';
+    game.waterProgress = 0;
+    game.wetCells.clear();
+    game.leakPoints = [];
+    game.particles = [];
+
+    modalOverlay.classList.add('hidden');
+    uiLevelName.textContent = lvl.name;
+    uiHint.textContent = lvl.hint;
+
+    // Gitter aufbauen und jedes drehbare Teil bewusst verdrehen
+    game.grid = [];
+    let rotatedAny = false;
+
+    for (let r = 0; r < game.rows; r++) {
+      const rowArr = [];
+      for (let c = 0; c < game.cols; c++) {
+        const cellDef = lvl.solution[r][c];
+        let startRot = cellDef.r;
+        let valveOpen = false;
+
+        if (cellDef.t === 'straight' || cellDef.t === 'valve') {
+          // 90° verdrehen, damit es nicht schon gelöst liegt
+          startRot = (cellDef.r + 1) % 4;
+          rotatedAny = true;
+        } else if (cellDef.t === 'elbow' || cellDef.t === 'tee' || cellDef.t === 'cap') {
+          // Zufällig um 1, 2 oder 3 Vierteldrehungen verdrehen
+          const offset = 1 + Math.floor(Math.random() * 3);
+          startRot = (cellDef.r + offset) % 4;
+          rotatedAny = true;
+        } else if (cellDef.t === 'cross') {
+          startRot = Math.floor(Math.random() * 4);
+        }
+
+        rowArr.push({
+          type: cellDef.t,
+          rot: startRot,
+          visualAngle: startRot * (Math.PI / 2),
+          valveOpen: valveOpen, // Zwischenventile starten geschlossen!
+          valveAnim: 0
+        });
+      }
+      game.grid.push(rowArr);
+    }
+
+    // Sicherheitscheck: Falls durch Zufall doch alles stimmt, ein Rohr drehen
+    if (!rotatedAny) {
+      game.grid[0][0].rot = (game.grid[0][0].rot + 1) % 4;
+      game.grid[0][0].visualAngle = game.grid[0][0].rot * (Math.PI / 2);
+    }
+
+    resizeCanvas();
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 7. HYDRAULIK-PRÜFUNG (BFS / FLUSS-SIMULATION)
+  // =========================================================================
+  function evaluateHydraulics() {
+    const wet = new Set();
+    const leaks = [];
+    const queue = [];
+
+    const startR = game.source.row;
+    const startC = game.source.col;
+    const neededEntryDir = game.source.entryDir;
+
+    const startCell = game.grid[startR][startC];
+    const startConns = getConnections(startCell.type, startCell.rot);
+
+    // Prüfen, ob erstes Rohr an den Wärmepumpen-Vorlauf angeschlossen ist
+    if (!startConns.includes(neededEntryDir)) {
+      leaks.push({ r: startR, c: startC, dir: neededEntryDir, isSourceLeak: true });
+      return { isComplete: false, wet, leaks, reachedSinks: 0 };
+    }
+
+    // Wenn erstes Teil ein geschlossenes Ventil ist, staut es sich sauber davor
+    if (startCell.type === 'valve' && !startCell.valveOpen) {
+      return { isComplete: false, wet, leaks: [], reachedSinks: 0, blockedByValve: true };
+    }
+
+    wet.add(`${startR},${startC}`);
+    queue.push({ r: startR, c: startC });
+
+    let blockedByValve = false;
+
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      const cell = game.grid[curr.r][curr.c];
+      const conns = getConnections(cell.type, cell.rot);
+
+      for (const dir of conns) {
+        // 1. Ist dies der Eingang von der Wärmepumpe?
+        if (curr.r === startR && curr.c === startC && dir === game.source.entryDir) {
+          continue;
+        }
+
+        // 2. Ist dies einer der Ziel-Speicher?
+        const matchingSink = game.sinks.find(
+          s => s.row === curr.r && s.col === curr.c && s.exitDir === dir
+        );
+        if (matchingSink) {
+          matchingSink.connected = true;
+          continue;
+        }
+
+        // 3. Nachbarzelle prüfen
+        const nr = curr.r + DR[dir];
+        const nc = curr.c + DC[dir];
+        const oppositeDir = (dir + 2) % 4;
+
+        // Außerhalb des Spielfelds -> Offenes Rohrende (Leck!)
+        if (nr < 0 || nr >= game.rows || nc < 0 || nc >= game.cols) {
+          leaks.push({ r: curr.r, c: curr.c, dir });
+          continue;
+        }
+
+        const neighbor = game.grid[nr][nc];
+        const neighborConns = getConnections(neighbor.type, neighbor.rot);
+
+        // Nachbar hat keinen passenden Gegenanschluss -> Leck!
+        if (!neighborConns.includes(oppositeDir)) {
+          leaks.push({ r: curr.r, c: curr.c, dir });
+          continue;
+        }
+
+        // Nachbar ist ein geschlossenes Zwischenventil -> hält dicht, lässt aber nichts durch!
+        if (neighbor.type === 'valve' && !neighbor.valveOpen) {
+          blockedByValve = true;
+          continue;
+        }
+
+        const key = `${nr},${nc}`;
+        if (!wet.has(key)) {
+          wet.add(key);
+          queue.push({ r: nr, c: nc });
+        }
+      }
+    }
+
+    // Zählen, wie viele Speicher erreicht wurden
+    let reachedSinks = 0;
+    for (const s of game.sinks) {
+      const sCell = game.grid[s.row][s.col];
+      const sConns = getConnections(sCell.type, sCell.rot);
+      const isCellWet = wet.has(`${s.row},${s.col}`);
+      if (isCellWet && sConns.includes(s.exitDir)) {
+        reachedSinks++;
+      }
+    }
+
+    const isComplete = leaks.length === 0 && reachedSinks === game.sinks.length;
+    return { isComplete, wet, leaks, reachedSinks, blockedByValve };
+  }
+
+  // =========================================================================
+  // 8. INTERAKTION (ROHRE DREHEN & HAUPTHAHN AUFDREHEN)
+  // =========================================================================
+  function handleValveToggle() {
+    if (game.waterState === 'won') return;
+
+    if (game.valveOpen) {
+      // Hahn wieder zudrehen
+      game.valveOpen = false;
+      game.waterState = 'idle';
+      game.wetCells.clear();
+      game.leakPoints = [];
+      sound.playValveTurn(false);
+      updateHUD();
+      return;
+    }
+
+    // Haupthahn aufdrehen!
+    game.valveOpen = true;
+    game.waterProgress = 0;
+    sound.playValveTurn(true);
+
+    const res = evaluateHydraulics();
+    game.wetCells = res.wet;
+    game.leakPoints = res.leaks;
+
+    if (res.leaks.length > 0) {
+      // Leckage! Wasser spritzt raus, dann schließt der Hahn automatisch wieder
+      game.waterState = 'leak';
+      sound.playLeakSplash();
+      spawnLeakParticles(res.leaks);
+      showToast('Leckage! Offenes Rohrende abdichten!', true);
+
+      setTimeout(() => {
+        if (game.waterState === 'leak') {
+          game.valveOpen = false;
+          game.waterState = 'idle';
+          game.wetCells.clear();
+          game.leakPoints = [];
+          updateHUD();
+        }
+      }, 1500);
+    } else if (res.isComplete) {
+      // Gewonnen! Wasser strömt durch bis zum Speicher
+      game.waterState = 'flowing';
+      game.timerRunning = false;
+      sound.playSuccess();
+      showToast('Perfekt! Kreislauf unter Druck!', false);
+
+      setTimeout(() => {
+        completeLevel();
+      }, 1150);
+    } else {
+      // Dicht, aber noch nicht am Ziel (z. B. geschlossenes Zwischenventil)
+      game.waterState = 'flowing';
+      if (res.blockedByValve) {
+        showToast('Zwischenventil im Rohr noch geschlossen!', true);
+      } else {
+        showToast('Leitung endet vor dem Speicher!', true);
+      }
+      setTimeout(() => {
+        if (game.waterState === 'flowing') {
+          game.valveOpen = false;
+          game.waterState = 'idle';
+          game.wetCells.clear();
+          updateHUD();
+        }
+      }, 1400);
+    }
+
+    updateHUD();
+  }
+
+  function completeLevel() {
+    game.waterState = 'won';
+
+    // Punkteberechnung: Basis 1000 - Zeitmalus - Zugmalus (mind. 150 Pkt)
+    const timePenalty = Math.floor(game.elapsedTime * 12);
+    const movePenalty = Math.max(0, (game.moves - 6) * 15);
+    const levelBonus = (game.levelIndex + 1) * 100;
+    const earned = Math.max(150, 1000 + levelBonus - timePenalty - movePenalty);
+
+    game.totalScore += earned;
+    if (game.totalScore > savedState.highscore) {
+      savedState.highscore = game.totalScore;
+    }
+    if (game.levelIndex + 1 > savedState.unlockedLevel && game.levelIndex + 1 < LEVELS.length) {
+      savedState.unlockedLevel = game.levelIndex + 1;
+    }
+    persistState();
+    updateHUD();
+
+    // Modal befüllen
+    modalTime.textContent = game.elapsedTime.toFixed(1) + 's';
+    modalMoves.textContent = game.moves;
+    modalPoints.textContent = '+' + earned;
+
+    if (game.levelIndex === LEVELS.length - 1) {
+      modalTitle.textContent = 'MEISTERBRIEF ERWORBEN!';
+      modalSubtitle.textContent = 'Alle Wärmepumpen-Anlagen erfolgreich in Betrieb genommen!';
+      btnNextLevel.textContent = 'Nochmal von vorne spielen';
+    } else {
+      modalTitle.textContent = 'KREISLAUF DICHT!';
+      modalSubtitle.textContent = 'Wärmepumpe versorgt den Speicher optimal.';
+      btnNextLevel.textContent = 'Nächstes Level \u2192';
+    }
+
+    modalOverlay.classList.remove('hidden');
+  }
+
+  // Hilfsfunktion: Zellen-Koordinaten aus Pointer-Position ermitteln
+  function getCellAtClientPos(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    const { gridX, gridY, cellSize } = game.layout;
+    const c = Math.floor((x - gridX) / cellSize);
+    const r = Math.floor((y - gridY) / cellSize);
+
+    return { x, y, r, c };
+  }
+
+  function startTimerIfNeeded() {
+    if (!game.timerRunning) {
+      game.timerRunning = true;
+      game.lastFrameTime = performance.now();
+    }
+  }
+
+  function rotatePipeCell(cell) {
+    startTimerIfNeeded();
+    game.moves++;
+    cell.rot = (cell.rot + 1) % 4;
+    sound.playPipeTurn();
+    updateHUD();
+  }
+
+  function toggleSubValveCell(cell) {
+    if (cell.type !== 'valve') return false;
+    startTimerIfNeeded();
+    game.moves++;
+    cell.valveOpen = !cell.valveOpen;
+    sound.playValveTurn(cell.valveOpen);
+    showToast(cell.valveOpen ? 'Zwischenventil GEÖFFNET' : 'Zwischenventil GESCHLOSSEN', !cell.valveOpen);
+    updateHUD();
+    return true;
+  }
+
+  // =========================================================================
+  // 9. PARTIKEL-SYSTEM (WASSERSPRITZER & STRÖMUNG)
+  // =========================================================================
+  function spawnLeakParticles(leaks) {
+    const { gridX, gridY, cellSize } = game.layout;
+    leaks.forEach(leak => {
+      const cx = gridX + (leak.c + 0.5) * cellSize;
+      const cy = gridY + (leak.r + 0.5) * cellSize;
+      const ox = leak.isSourceLeak ? cx - cellSize * 0.52 : cx + DC[leak.dir] * cellSize * 0.48;
+      const oy = leak.isSourceLeak ? cy : cy + DR[leak.dir] * cellSize * 0.48;
+
+      const baseAngle = leak.isSourceLeak
+        ? Math.PI
+        : Math.atan2(DR[leak.dir], DC[leak.dir]);
+
+      for (let i = 0; i < 36; i++) {
+        const spread = (Math.random() - 0.5) * 1.1;
+        const speed = 70 + Math.random() * 140;
+        game.particles.push({
+          x: ox,
+          y: oy,
+          vx: Math.cos(baseAngle + spread) * speed,
+          vy: Math.sin(baseAngle + spread) * speed - 30,
+          radius: 2 + Math.random() * 3.5,
+          alpha: 1,
+          life: 0.7 + Math.random() * 0.6
+        });
+      }
+    });
+  }
+
+  function updateParticles(dt) {
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const p = game.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 290 * dt; // Schwerkraft
+      p.life -= dt;
+      p.alpha = Math.max(0, p.life);
+      if (p.life <= 0) {
+        game.particles.splice(i, 1);
+      }
+    }
+  }
+
+  // =========================================================================
+  // 10. 2.5D GRAFIK-ENGINE (KUPFERROHRE, WÄRMEPUMPE, SPEICHER, WASSER)
+  // =========================================================================
+  function resizeCanvas() {
+    const parent = canvas.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const w = rect.width;
+    const h = rect.height;
+
+    // Platz links für Wärmepumpe und rechts für Pufferspeicher reservieren
+    const sideMargin = Math.max(54, w * 0.16);
+    const topMargin = 22;
+    const bottomMargin = 22;
+
+    const availW = w - sideMargin * 2;
+    const availH = h - topMargin - bottomMargin;
+
+    const cellSize = Math.floor(Math.min(availW / game.cols, availH / game.rows));
+    const gridW = cellSize * game.cols;
+    const gridH = cellSize * game.rows;
+    const gridX = Math.floor((w - gridW) / 2);
+    const gridY = Math.floor((h - gridH) / 2);
+
+    game.layout = { cellSize, gridX, gridY, gridW, gridH, width: w, height: h };
+  }
+
+  function drawBackground(w, h) {
+    // Dunkler Technikraum-Hintergrund mit feinem Raster
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#121821');
+    bgGrad.addColorStop(1, '#0b0f14');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Dezente Wandfliesen-Linien
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.04)';
+    ctx.lineWidth = 1;
+    const step = 24;
+    for (let x = 0; x < w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+
+  function drawGridSlots() {
+    const { gridX, gridY, cellSize, gridW, gridH } = game.layout;
+
+    // Montageplatte hinter dem Rohr-Raster
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, gridX - 4, gridY - 4, gridW + 8, gridH + 8, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    for (let r = 0; r < game.rows; r++) {
+      for (let c = 0; c < game.cols; c++) {
+        const x = gridX + c * cellSize;
+        const y = gridY + r * cellSize;
+
+        ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.35)' : 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
+
+        // Kleine Befestigungs-Nieten in den Ecken
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+        ctx.beginPath();
+        ctx.arc(x + 5, y + 5, 1.2, 0, Math.PI * 2);
+        ctx.arc(x + cellSize - 5, y + cellSize - 5, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Zeichnet die Wärmepumpe links am Einlass
+  function drawHeatPumpUnit() {
+    const { gridX, gridY, cellSize } = game.layout;
+    const srcRow = game.source.row;
+    const pipeY = gridY + (srcRow + 0.5) * cellSize;
+
+    const unitW = Math.min(48, gridX - 10);
+    const unitH = Math.max(76, cellSize * 1.45);
+    const unitX = gridX - unitW - 6;
+    const unitY = Math.max(10, Math.min(game.layout.height - unitH - 10, pipeY - unitH * 0.5));
+
+    // Verbindungsrohr von Wärmepumpe zum Raster
+    drawCopperSegment(unitX + unitW, pipeY, gridX + 2, pipeY, cellSize * 0.28, game.valveOpen);
+
+    // Gehäuse der Wärmepumpe (Anthrazit / Silber-Metallic)
+    const bodyGrad = ctx.createLinearGradient(unitX, unitY, unitX + unitW, unitY + unitH);
+    bodyGrad.addColorStop(0, '#334155');
+    bodyGrad.addColorStop(0.5, '#1e293b');
+    bodyGrad.addColorStop(1, '#0f172a');
+
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#64748b';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, unitX, unitY, unitW, unitH, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Ventilator-Gitter der Wärmepumpe
+    const fanR = Math.min(unitW * 0.34, 15);
+    const fanCx = unitX + unitW * 0.5;
+    const fanCy = unitY + unitH * 0.36;
+
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.arc(fanCx, fanCy, fanR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Rotierende Lüfterblätter
+    const spin = performance.now() * 0.004;
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 3; i++) {
+      const a = spin + (i * Math.PI * 2) / 3;
+      ctx.beginPath();
+      ctx.moveTo(fanCx, fanCy);
+      ctx.lineTo(fanCx + Math.cos(a) * (fanR - 2), fanCy + Math.sin(a) * (fanR - 2));
+      ctx.stroke();
+    }
+
+    // Manometer / Status-LED unten an der Wärmepumpe
+    ctx.fillStyle = game.valveOpen ? '#38bdf8' : '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(fanCx, unitY + unitH * 0.76, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Beschriftung "WP"
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 9px "Chakra Petch", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('WP', fanCx, unitY + unitH - 5);
+  }
+
+  // Zeichnet die Warmwasser-/Pufferspeicher rechts an den Auslässen
+  function drawStorageTanks() {
+    const { gridX, gridW, gridY, cellSize } = game.layout;
+    const rightEdge = gridX + gridW;
+
+    game.sinks.forEach((sink) => {
+      const pipeY = gridY + (sink.row + 0.5) * cellSize;
+      const tankW = Math.min(46, game.layout.width - rightEdge - 10);
+      const tankH = Math.max(66, cellSize * 1.25);
+      const tankX = rightEdge + 6;
+      const tankY = Math.max(8, Math.min(game.layout.height - tankH - 8, pipeY - tankH * 0.5));
+
+      const isFilled = game.waterState === 'won' ||
+        (game.valveOpen && game.wetCells.has(`${sink.row},${sink.col}`) &&
+         getConnections(game.grid[sink.row][sink.col].type, game.grid[sink.row][sink.col].rot).includes(sink.exitDir));
+
+      // Anschlussrohr vom Raster zum Speicher
+      drawCopperSegment(rightEdge - 2, pipeY, tankX, pipeY, cellSize * 0.28, isFilled);
+
+      // Speicher-Zylinder (Edelstahl / Dunkelblau)
+      const tankGrad = ctx.createLinearGradient(tankX, tankY, tankX + tankW, tankY);
+      tankGrad.addColorStop(0, '#1e293b');
+      tankGrad.addColorStop(0.35, '#475569');
+      tankGrad.addColorStop(1, '#0f172a');
+
+      ctx.fillStyle = tankGrad;
+      ctx.strokeStyle = isFilled ? '#38bdf8' : '#64748b';
+      ctx.lineWidth = isFilled ? 2 : 1.4;
+      roundRect(ctx, tankX, tankY, tankW, tankH, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Temperatur-Balken im Speicher
+      const barW = 8;
+      const barH = tankH * 0.56;
+      const barX = tankX + (tankW - barW) / 2;
+      const barY = tankY + tankH * 0.22;
+
+      ctx.fillStyle = '#090d16';
+      roundRect(ctx, barX, barY, barW, barH, 4);
+      ctx.fill();
+
+      if (isFilled) {
+        const warmGrad = ctx.createLinearGradient(0, barY + barH, 0, barY);
+        warmGrad.addColorStop(0, '#0284c7');
+        warmGrad.addColorStop(0.5, '#f59e0b');
+        warmGrad.addColorStop(1, '#ef4444');
+        ctx.fillStyle = warmGrad;
+        roundRect(ctx, barX + 1.5, barY + 1.5, barW - 3, barH - 3, 3);
+        ctx.fill();
+      }
+
+      // Kurzes Label
+      ctx.fillStyle = isFilled ? '#7dd3fc' : '#94a3b8';
+      ctx.font = 'bold 8px "Chakra Petch", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SOLAR/WW', tankX + tankW / 2, tankY + tankH - 5);
+    });
+  }
+
+  // Zeichnet ein plastisches 2.5D-Kupferrohrsegment zwischen (x1, y1) und (x2, y2)
+  function drawCopperSegment(x1, y1, x2, y2, thickness, hasWater) {
+    ctx.save();
+    ctx.lineCap = 'butt';
+
+    // 1. Dunkler Schatten / Außenkontur
+    ctx.strokeStyle = '#3b1d0e';
+    ctx.lineWidth = thickness + 3;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // 2. Kupfer-Grundkörper
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = thickness;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // 3. Metallischer Glanzstreifen (Kupfer-Highlight)
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = thickness * 0.42;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // 4. Animiertes Heizungswasser im Inneren
+    if (hasWater) {
+      ctx.strokeStyle = '#0ea5e9';
+      ctx.lineWidth = thickness * 0.48;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Strömungsimpulse
+      ctx.strokeStyle = '#bae6fd';
+      ctx.lineWidth = thickness * 0.2;
+      ctx.setLineDash([6, 8]);
+      ctx.lineDashOffset = -(performance.now() * 0.045) % 14;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.restore();
+  }
+
+  // Zeichnet eine Messing-Pressmuffe am Rohrende
+  function drawBrassFitting(x, y, angle, thickness) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const w = thickness * 0.34;
+    const h = thickness * 1.24;
+
+    const grad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+    grad.addColorStop(0, '#92400e');
+    grad.addColorStop(0.35, '#facc15');
+    grad.addColorStop(0.7, '#ca8a04');
+    grad.addColorStop(1, '#713f12');
+
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#422006';
+    ctx.lineWidth = 1;
+    roundRect(ctx, -w / 2, -h / 2, w, h, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Zeichnet eine einzelne Zelle (Kupferrohr, Ventil, Blindstopfen oder Mauerblock)
+  function drawCell(r, c) {
+    const cell = game.grid[r][c];
+    if (cell.type === 'empty') return;
+
+    const { gridX, gridY, cellSize } = game.layout;
+    const cx = gridX + (c + 0.5) * cellSize;
+    const cy = gridY + (r + 0.5) * cellSize;
+    const half = cellSize * 0.5;
+    const pipeThick = cellSize * 0.3;
+
+    // Sanfte Dreh-Interpolation
+    const targetAngle = cell.rot * (Math.PI / 2);
+    let diff = targetAngle - cell.visualAngle;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    if (Math.abs(diff) < 0.01) {
+      cell.visualAngle = targetAngle;
+    } else {
+      cell.visualAngle += diff * 0.28;
+    }
+
+    // Mauerblock / Tragwerkspfeiler
+    if (cell.type === 'block') {
+      const pad = 4;
+      const bx = gridX + c * cellSize + pad;
+      const by = gridY + r * cellSize + pad;
+      const bw = cellSize - pad * 2;
+
+      const blockGrad = ctx.createLinearGradient(bx, by, bx + bw, by + bw);
+      blockGrad.addColorStop(0, '#475569');
+      blockGrad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = blockGrad;
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, bx, by, bw, bw, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Schraffur
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx + 6, by + 6);
+      ctx.lineTo(bx + bw - 6, by + bw - 6);
+      ctx.moveTo(bx + bw - 6, by + 6);
+      ctx.lineTo(bx + 6, by + bw - 6);
+      ctx.stroke();
+      return;
+    }
+
+    const isWet = game.valveOpen && game.wetCells.has(`${r},${c}`);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(cell.visualAngle);
+
+    // Basis-Verbindungen bei Rotation 0 zeichnen
+    const baseDirs = BASE_CONNECTIONS[cell.type] || [];
+    baseDirs.forEach(dir => {
+      const ex = DC[dir] * (half - 1);
+      const ey = DR[dir] * (half - 1);
+      drawCopperSegment(0, 0, ex, ey, pipeThick, isWet);
+
+      const angle = Math.atan2(DR[dir], DC[dir]);
+      drawBrassFitting(DC[dir] * (half - 4), DR[dir] * (half - 4), angle, pipeThick);
+    });
+
+    // Zentrales Kupplungsstück
+    if (baseDirs.length > 0) {
+      ctx.fillStyle = isWet ? '#0284c7' : '#d97706';
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, pipeThick * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Spezielle Aufbauten: Blindstopfen (Cap)
+    if (cell.type === 'cap') {
+      const capGrad = ctx.createRadialGradient(-2, -2, 2, 0, 0, pipeThick * 0.72);
+      capGrad.addColorStop(0, '#fde047');
+      capGrad.addColorStop(0.6, '#ca8a04');
+      capGrad.addColorStop(1, '#713f12');
+      ctx.fillStyle = capGrad;
+      ctx.strokeStyle = '#422006';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, pipeThick * 0.68, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Spezielle Aufbauten: Rotes Handrad-Ventil (Valve)
+    if (cell.type === 'valve') {
+      const targetValveAnim = cell.valveOpen ? 1 : 0;
+      cell.valveAnim += (targetValveAnim - cell.valveAnim) * 0.22;
+
+      const wheelR = cellSize * 0.25;
+      ctx.save();
+      ctx.rotate(cell.valveAnim * (Math.PI / 2));
+
+      // Schatten unter dem Handrad
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.arc(2, 3, wheelR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Handrad-Ring (Rot = geschlossen, Grün/Blau-Akzent = offen)
+      ctx.strokeStyle = cell.valveOpen ? '#10b981' : '#ef4444';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Speichen
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-wheelR, 0);
+      ctx.lineTo(wheelR, 0);
+      ctx.moveTo(0, -wheelR);
+      ctx.lineTo(0, wheelR);
+      ctx.stroke();
+
+      // Messing-Mutter in der Mitte
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#422006';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    game.particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  function roundRect(context, x, y, width, height, radius) {
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.lineTo(x + width - radius, y);
+    context.quadraticCurveTo(x + width, y, x + width, y + radius);
+    context.lineTo(x + width, y + height - radius);
+    context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+    context.lineTo(x + radius, y + height);
+    context.quadraticCurveTo(x, y + height, x, y + height - radius);
+    context.lineTo(x, y + radius);
+    context.quadraticCurveTo(x, y, x + radius, y);
+    context.closePath();
+  }
+
+  // =========================================================================
+  // 11. HAUPT-ANIMATIONSSCHLEIFE
+  // =========================================================================
+  function gameLoop(now) {
+    if (!game.lastFrameTime) game.lastFrameTime = now;
+    const dt = Math.min(0.05, (now - game.lastFrameTime) / 1000);
+    game.lastFrameTime = now;
+
+    if (game.timerRunning) {
+      game.elapsedTime += dt;
+      uiTime.textContent = game.elapsedTime.toFixed(1) + 's';
+    }
+
+    updateParticles(dt);
+
+    const { width, height } = game.layout;
+    if (width && height) {
+      drawBackground(width, height);
+      drawGridSlots();
+      drawHeatPumpUnit();
+      drawStorageTanks();
+
+      for (let r = 0; r < game.rows; r++) {
+        for (let c = 0; c < game.cols; c++) {
+          drawCell(r, c);
+        }
+      }
+
+      drawParticles();
+    }
+
+    requestAnimationFrame(gameLoop);
+  }
+
+  // =========================================================================
+  // 12. EVENT-LISTENER (Tipp = Rohr drehen | Long-Press / Doppeltipp / Modus = Ventil)
+  // =========================================================================
+  let pointerState = {
+    active: false,
+    r: -1,
+    c: -1,
+    longPressTimer: null,
+    longPressTriggered: false,
+    lastTapTime: 0,
+    lastTapR: -1,
+    lastTapC: -1
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (game.waterState === 'won' || game.waterState === 'flowing' || game.waterState === 'leak') {
+      return;
+    }
+
+    const { x, y, r, c } = getCellAtClientPos(e.clientX, e.clientY);
+    const { gridX, gridY, cellSize } = game.layout;
+
+    // Klick links auf die Wärmepumpe bedient direkt den Haupthahn
+    if (r < 0 || r >= game.rows || c < 0 || c >= game.cols) {
+      if (x < gridX && y >= gridY && y <= gridY + game.rows * cellSize) {
+        handleValveToggle();
+      }
+      return;
+    }
+
+    const cell = game.grid[r][c];
+    if (cell.type === 'empty' || cell.type === 'block') return;
+
+    pointerState.active = true;
+    pointerState.r = r;
+    pointerState.c = c;
+    pointerState.longPressTriggered = false;
+
+    clearTimeout(pointerState.longPressTimer);
+
+    // Long-Press (> 280ms) auf ein Ventil-Rohrstück schaltet sofort das rote Handrad um
+    if (cell.type === 'valve') {
+      pointerState.longPressTimer = setTimeout(() => {
+        if (pointerState.active && pointerState.r === r && pointerState.c === c) {
+          pointerState.longPressTriggered = true;
+          toggleSubValveCell(cell);
+        }
+      }, 280);
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    e.preventDefault();
+    clearTimeout(pointerState.longPressTimer);
+
+    if (!pointerState.active) return;
+    pointerState.active = false;
+
+    // Falls Long-Press bereits das Ventil geschaltet hat, beim Loslassen nichts mehr tun
+    if (pointerState.longPressTriggered) {
+      pointerState.longPressTriggered = false;
+      return;
+    }
+
+    const { r, c } = getCellAtClientPos(e.clientX, e.clientY);
+    if (r !== pointerState.r || c !== pointerState.c) return;
+    if (r < 0 || r >= game.rows || c < 0 || c >= game.cols) return;
+
+    const cell = game.grid[r][c];
+    if (cell.type === 'empty' || cell.type === 'block') return;
+
+    const now = performance.now();
+    const isDoubleTap = (
+      cell.type === 'valve' &&
+      pointerState.lastTapR === r &&
+      pointerState.lastTapC === c &&
+      (now - pointerState.lastTapTime) < 320
+    );
+
+    if (isDoubleTap) {
+      // Beim ersten Tipp des Doppeltipps wurde das Rohr bereits um 90° gedreht ->
+      // diese 90°-Drehung wieder rückgängig machen und stattdessen das Ventil schalten!
+      cell.rot = (cell.rot + 3) % 4;
+      game.moves = Math.max(0, game.moves - 1);
+      toggleSubValveCell(cell);
+      pointerState.lastTapTime = 0;
+      return;
+    }
+
+    pointerState.lastTapTime = now;
+    pointerState.lastTapR = r;
+    pointerState.lastTapC = c;
+
+    // Standard-Aktion je nach gewähltem Modus-Button ('pipe' vs. 'valve')
+    if (game.toolMode === 'valve' && cell.type === 'valve') {
+      toggleSubValveCell(cell);
+    } else {
+      rotatePipeCell(cell);
+    }
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    clearTimeout(pointerState.longPressTimer);
+    pointerState.active = false;
+  });
+
+  btnToolMode.addEventListener('click', () => {
+    game.toolMode = game.toolMode === 'pipe' ? 'valve' : 'pipe';
+    sound.playPipeTurn();
+    showToast(
+      game.toolMode === 'valve'
+        ? 'Modus: Rote Handrad-Ventile öffnen/schließen'
+        : 'Modus: Kupferrohre drehen',
+      false
+    );
+    updateHUD();
+  });
+
+  btnMainValve.addEventListener('click', () => {
+    handleValveToggle();
+  });
+
+  btnResetLevel.addEventListener('click', () => {
+    sound.playPipeTurn();
+    loadLevel(game.levelIndex);
+  });
+
+  btnSound.addEventListener('click', () => {
+    const muted = sound.toggleMute();
+    iconSoundOn.classList.toggle('hidden', muted);
+    iconSoundOff.classList.toggle('hidden', !muted);
+  });
+
+  btnPrevLvl.addEventListener('click', () => {
+    if (game.levelIndex > 0) {
+      sound.playPipeTurn();
+      loadLevel(game.levelIndex - 1);
+    }
+  });
+
+  btnNextLvlSkip.addEventListener('click', () => {
+    if (game.levelIndex < savedState.unlockedLevel) {
+      sound.playPipeTurn();
+      loadLevel(game.levelIndex + 1);
+    }
+  });
+
+  btnNextLevel.addEventListener('click', () => {
+    sound.playPipeTurn();
+    if (game.levelIndex < LEVELS.length - 1) {
+      loadLevel(game.levelIndex + 1);
+    } else {
+      game.totalScore = 0;
+      loadLevel(0);
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Spielstart nach dem Laden der Seite
+  window.onload = function() {
+    loadLevel(0);
+    requestAnimationFrame(gameLoop);
+  };
+})();
+</script>
+</body>
+</html>
